@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "scheduler": {
+    "maxActiveLeases": 4
+  },
+  "tools": {
+    "trae": {
+      "displayName": "TRAE CN",
+      "roles": ["code", "repository", "tests"],
+      "capabilities": ["Code editing", "Tests and builds", "Git and worktrees"],
+      "controlSurface": "http",
+      "port": 19321,
+      "startable": true,
+      "resourceClass": "gui",
+      "maxConcurrentTasks": 1
+    },
+    "workbuddy": {
+      "displayName": "WorkBuddy",
+      "roles": ["research", "knowledge", "documents"],
+      "capabilities": ["Research", "Knowledge libraries", "Office artifacts", "Connectors"],
+      "controlSurface": "cdp",
+      "port": 9223,
+      "startable": true,
+      "resourceClass": "gui",
+      "maxConcurrentTasks": 1
+    },
+    "dsh": {
+      "displayName": "DeepSeek Harness",
+      "roles": ["evaluation", "rag", "agent-workflow"],
+      "capabilities": ["Prompt and model evaluation", "RAG", "Plugins", "Context experiments"],
+      "controlSurface": "cdp",
+      "port": 9224,
+      "startable": true,
+      "resourceClass": "gui",
+      "maxConcurrentTasks": 1
+    },
+    "marvis": {
+      "displayName": "Marvis",
+      "roles": ["desktop", "local-files", "personal-automation"],
+      "capabilities": ["Desktop state", "Cross-app actions", "Local materials", "Long-running personal automation"],
+      "controlSurface": "cdp",
+      "port": 9225,
+      "startable": true,
+      "resourceClass": "gui",
+      "maxConcurrentTasks": 1
+    },
+    "openclaw": {
+      "displayName": "OpenClaw",
+      "roles": ["durable-workflow", "scheduling", "agent-routing"],
+      "capabilities": ["Gateway tasks", "Cron and TaskFlow", "Persistent sessions", "Agent routing"],
+      "controlSurface": "openclaw-gateway",
+      "port": 18789,
+      "startable": false,
+      "resourceClass": "gateway",
+      "maxConcurrentTasks": 1
+    },
+    "codex": {
+      "displayName": "Codex local",
+      "roles": ["orchestration", "local-scripts", "verification"],
+      "capabilities": ["Deterministic local tools", "Workspace changes", "Independent verification"],
+      "controlSurface": "local-cli",
+      "port": null,
+      "startable": false,
+      "resourceClass": "local",
+      "maxConcurrentTasks": 2
+    }
+  }
+}

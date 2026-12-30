@@ -1,0 +1,38 @@
+# TOOLS.md — 本工作区工具入口
+
+- `agent-tools doctor`：只读检查本机 CLI、Git 身份、磁盘、工作区，以及五条工具通道；任务开始前先运行。
+- `agent-tools capacity [--refresh]`：实时读取 CPU/内存/C/D；NVIDIA GPU 快照缓存 15 秒，`--refresh` 强制冷探；返回 hit/stale/age/sample time。
+- `agent-tools capabilities [tool]`：读取 `agents/capabilities.json` 中工具职责、控制面、可启动性、资源类型和任务并发槽。
+- `agent-tools scheduler [--refresh]`：查看槽位/队列/租约/锁与容量预算；默认复用 GPU 快照，`--refresh` 强制刷新。
+- `agent-tools metrics [--since-hours N]`：聚合脱敏审计、命令成功率与延迟、错误码、任务状态、attempts、handoff、lead time、租约和产物锁。
+- `agent-tools recover`：只读诊断过期租约/产物锁、超龄 guard、死 PID 或超龄 ensure lock、超龄原子临时文件。
+- `agent-tools recover --apply`：在 scheduler guard 内执行诊断出的恢复动作并逐项报告结果；不碰活跃状态、handoff、audit 或用户产物。
+- `agent-tools tasks check [task-id]`：按 `TASK_SCHEMA.md` 校验新任务；历史任务返回兼容迁移警告。
+- `agent-tools tasks queue [tool]` / `tasks leases`：查看可领取任务与活动/过期租约，不暴露租约凭据。
+- `agent-tools tasks claim|heartbeat|release|finish`：原子领取、续期、退回或带证据完成任务；一个任务同一时间只有一个活动租约。
+- `agent-tools tasks handoff <id> --lease <id> --to <tool> --summary <text> --next-action <text>`：写不可变交接包，释放租约/产物锁并把任务路由给目标工具。
+- `agent-tools tasks verify <id> --command <command> [--cwd path] [--timeout 300] [--label text]`：真实执行验证命令，保存退出码/超时/耗时/脱敏输出摘要和哈希；失败也留证据。
+- `agent-tools tasks handoffs <task-id>`：读取交接摘要、下一步、未决问题、产物和路由历史。
+- `agent-tools artifacts lock <path> --task <id> --lease <id>`：写共享产物前登记单写者锁；父子路径互相冲突。
+- `agent-tools artifacts status [path]`：只读查看活动/过期产物锁，不暴露可解锁凭据。
+- `agent-tools artifacts release <path> --task <id> --lease <id>`：提前释放当前任务持有的产物锁；finish/release 会自动清理。
+- `agent-tools status [tool]`：检查全部或单个 TRAE/WorkBuddy/DSH/Marvis/OpenClaw 通道。
+- `agent-tools openclaw-run --file <prompt> --agent codex-ops --out <json>`：执行一次 OpenClaw agent。
+- `agent-tools trae-send --file <prompt>`：向 TRAE CN 当前会话派工。
+- `agent-tools probe|eval workbuddy|dsh|marvis`：通过 CDP 读写桌面应用。
+- `.js` 工具必须经 `agent-tools` 或 `node <file>` 调用；本机 `.js` 文件关联是 TRAE CN，直接执行会打开编辑器而不是运行脚本。
+- `openclaw tasks list --json` / `openclaw cron list`：检查 durable 任务与定时任务。
+- 所有输入在 `tasks/`，运行证据在 `runs/<task-id>/`，最终结果在 `deliverables/`。
+- 具体路由以 `TOOL_ROUTING.md` 和 `AGENTS.md` 为准。
+- 完整调用顺序和失败处理只在 `README.md` 的“标准调用顺序”维护。
+- JSON 命令统一返回 `{schemaVersion: 1, command, ok, data, warnings, meta}`；退出码 `0` 成功、`1` 运行或检查失败、`2` 用法错误。
+- 应用日志由 `tools/run-supervised.js` 持有管道并实时脱敏，超过 5 MiB 轮转；不要绕过监督器直接重定向 stdout。调用审计在 `runs/.tool-runtime/audit.jsonl`，不记录提示词正文或密钥值。
+- `ensure` 启动新 GUI 前要求至少 1.5 GiB 空闲内存；不足时返回 `INSUFFICIENT_MEMORY`。显式 `--override-resources` 才会越过检查，且必须自行承担换页风险。
+- 超过默认 15 分钟的写入任务必须周期性 `heartbeat`；租约过期后旧 owner 不能继续 heartbeat 或 finish，只能由新 claim 回收并在 stages 留下记录。
+- 任何可能被其他 Agent 同时写入的产物，写入前必须先执行 `artifacts lock`；未经锁定的写入仍视为违反单写者规则。
+- `nextTool` 是强路由：错误工具 claim 返回 `TASK_ROUTED`；目标工具 claim 后清除路由并读取 `tasks handoffs`。交接包的 summary、next-action、question 与任务证据/失败原因不会原样进入审计日志。
+- `tasks claim` 受全局 `maxActiveLeases` 和每工具 `maxConcurrentTasks` 约束：全局满返回 `SCHEDULER_LIMIT`，工具满返回 `TOOL_CAPACITY`；过期租约不占槽。
+- `metrics` 只输出 command/errorCode/status 等低基数维度，不输出 args、路径、handoff 正文或 leaseId；默认时间窗为 24 小时，损坏行与未来记录单独计数。
+- GPU 缓存只影响 `nvidia-smi`；CPU、内存、磁盘、任务槽位、租约和锁始终实时。过期缓存只有在 live probe 失败时返回，并标记 `stale=true`、`probeFailed=true`。
+- 恢复命令默认 dry-run；过期任务租约会回到 `created` 并记录 `lease-recovered` stage，其他恢复只清理明确属于平台的过期状态文件。
+- 最新 machine verification 失败时不能 `finish --status verified`；已经 verified 的任务后续验证失败会自动退回 failed，重新通过验证可恢复 verified。命令、输出尾部、label 和审计参数均脱敏。

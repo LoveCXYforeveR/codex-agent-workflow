@@ -1,0 +1,14 @@
+{
+  "name": "trae-supervisor-local-bridge",
+  "displayName": "TRAE Supervisor Local Bridge",
+  "description": "Temporary local bridge for supervising TRAE CN in an isolated worktree.",
+  "version": "0.0.1",
+  "publisher": "local-supervisor",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./extension.js"
+}

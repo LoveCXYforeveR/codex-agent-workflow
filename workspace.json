@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Codex Agent Workflow",
+  "workspaceRoot": ".",
+  "routingPolicy": "TOOL_ROUTING.md",
+  "taskSchema": "TASK_SCHEMA.md",
+  "taskSchemaVersion": 2,
+  "outputSchemaVersion": 1,
+  "toolHubVersion": "1.8.0",
+  "capabilityRegistry": "agents/capabilities.json",
+  "defaultExecutionPolicy": "orchestration artifacts stay inside this workspace",
+  "runtimeDir": "runs/.tool-runtime",
+  "scheduler": { "maxActiveLeases": 4 },
+  "capacityPolicy": { "command": "agent-tools capacity", "minimumFreeGiBForGuiLaunch": 1.5 },
+  "developerCacheRoot": ".cache",
+  "tools": {
+    "trae": { "surface": "http", "port": 19321 },
+    "workbuddy": { "surface": "cdp", "port": 9223 },
+    "dsh": { "surface": "cdp", "port": 9224 },
+    "marvis": { "surface": "cdp", "port": 9225 },
+    "openclaw": { "surface": "gateway-cli", "port": 18789, "agent": "codex-ops" }
+  }
+}

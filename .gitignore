@@ -1,0 +1,23 @@
+# Local orchestration state
+runs/*
+!runs/.gitkeep
+tasks/*
+!tasks/.gitkeep
+deliverables/*
+!deliverables/.gitkeep
+work/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Secrets and local app state
+secrets/
+.env
+.env.*
+.openclaw/
+.codex/
+node_modules/
+.DS_Store
+Thumbs.db

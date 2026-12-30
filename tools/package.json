@@ -1,0 +1,8 @@
+{
+  "name": "local-agent-tools",
+  "private": true,
+  "version": "1.8.0",
+  "scripts": {
+    "test": "node --test tests/secure-log.test.js tests/task-registry.test.js tests/ensure-lock.test.js tests/capacity.test.js tests/task-leases.test.js tests/artifact-locks.test.js tests/task-handoffs.test.js tests/capabilities.test.js tests/metrics.test.js tests/recovery.test.js tests/verification.test.js"
+  }
+}
